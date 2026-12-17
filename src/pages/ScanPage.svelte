@@ -116,8 +116,11 @@
         targetId,
         {
           fps: 10,
-          qrbox: { width: 230, height: 230 },
-          aspectRatio: 1.333
+          qrbox: (viewfinderWidth, viewfinderHeight) => {
+            const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+            const size = Math.max(150, Math.min(240, Math.floor(minEdge * 0.72)));
+            return { width: size, height: size };
+          }
         },
         (decodedText) => {
           const now = Date.now();
@@ -338,7 +341,7 @@
         <label class="field-label" for="manual-sku">
           หรือพิมพ์รหัสสินค้า (ตัวเลข) / ยิงด้วยเครื่องสแกน USB แล้วกด Enter
         </label>
-        <div class="flex-row">
+        <div class="manual-row">
           <input
             id="manual-sku"
             class="input mono"
@@ -432,7 +435,7 @@
         <p>เปิดกล้องหรือพิมพ์รหัสสินค้าทางซ้ายมือ เพื่อดูข้อมูลและเช็คสินค้าทีละชิ้น</p>
       </div>
     {:else}
-      <div class="table-wrap">
+      <div class="table-wrap desktop-checklist">
         <table class="data-table">
           <thead>
             <tr>
@@ -481,6 +484,37 @@
             {/each}
           </tbody>
         </table>
+      </div>
+
+      <div class="mobile-checklist">
+        {#each checkedRows as row (row.item.id)}
+          {@const exp = getExpiryInfo(row.item.expiry_date)}
+          <div class="mobile-check-card">
+            <div class="mobile-check-top">
+              <span class="badge badge-primary mono">{row.item.sku}</span>
+              {#if exp.status === 'expired'}
+                <span class="badge badge-danger">หมดอายุแล้ว</span>
+              {:else if exp.status === 'soon'}
+                <span class="badge badge-warning">ใกล้หมดอายุ</span>
+              {:else if exp.status === 'ok'}
+                <span class="badge badge-success">ปกติ</span>
+              {/if}
+            </div>
+            <div class="mobile-check-name">{row.item.name}</div>
+            <div class="mobile-check-meta">
+              <span>หมดอายุ: {row.item.expiry_date ? formatDate(row.item.expiry_date) : '-'}</span>
+              <span>สแกนเมื่อ {formatDateTime(row.scannedAt)}</span>
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm"
+              style="width: 100%;"
+              onclick={() => navigate(`/item/${encodeURIComponent(row.item.sku)}`)}
+            >
+              ดูรายละเอียดสินค้า →
+            </button>
+          </div>
+        {/each}
       </div>
     {/if}
   </div>
@@ -579,6 +613,16 @@
     margin-top: 0.5rem;
   }
 
+  .manual-row {
+    display: flex;
+    gap: 0.55rem;
+    align-items: center;
+  }
+
+  .mobile-checklist {
+    display: none;
+  }
+
   .scanned-card {
     margin-top: 1rem;
     padding: 1rem 1.1rem;
@@ -622,6 +666,80 @@
   @media (max-width: 920px) {
     .scan-layout {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .camera-placeholder {
+      padding: 1.5rem 0.65rem;
+    }
+
+    .camera-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      width: 100%;
+    }
+
+    .camera-toolbar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .cam-select {
+      width: 100%;
+      max-width: none;
+    }
+
+    .manual-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .scanned-meta {
+      grid-template-columns: 1fr;
+    }
+
+    .desktop-checklist {
+      display: none;
+    }
+
+    .mobile-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding: 0.85rem;
+      background: #f8fafc;
+    }
+
+    .mobile-check-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .mobile-check-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .mobile-check-name {
+      font-weight: 700;
+      color: var(--palette-navy);
+    }
+
+    .mobile-check-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
   }
 </style>

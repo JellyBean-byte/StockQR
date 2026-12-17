@@ -271,8 +271,22 @@
   }
 
   @media (max-width: 520px) {
+    .back-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .detail-name {
+      font-size: 1.32rem;
+    }
+
     .info-grid {
       grid-template-columns: 1fr;
+      gap: 0.65rem;
+    }
+
+    .info-box {
+      padding: 0.75rem 0.9rem;
     }
   }
 </style>

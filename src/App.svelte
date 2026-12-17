@@ -104,6 +104,14 @@
           {/if}
         </button>
       </nav>
+
+      <button
+        type="button"
+        class="topbar-mobile-action"
+        onclick={() => navigate('/scan')}
+      >
+        📷 สแกน QR
+      </button>
     </div>
   </header>
 
@@ -145,4 +153,37 @@
       <span>{toast.message}</span>
     </div>
   {/if}
+
+  <nav class="mobile-bottom-nav no-print" aria-label="เมนูมือถือ">
+    <button
+      type="button"
+      class="mobile-tab"
+      class:active={$route.page === 'inventory' || $route.page === 'item'}
+      onclick={() => navigate('/')}
+    >
+      <span class="mobile-tab-icon">📦</span>
+      <span>สินค้า</span>
+    </button>
+    <button
+      type="button"
+      class="mobile-tab"
+      class:active={$route.page === 'scan'}
+      onclick={() => navigate('/scan')}
+    >
+      <span class="mobile-tab-icon">📷</span>
+      <span>สแกน QR</span>
+    </button>
+    <button
+      type="button"
+      class="mobile-tab"
+      class:active={$route.page === 'print'}
+      onclick={() => navigate('/print')}
+    >
+      <span class="mobile-tab-icon">🖨️</span>
+      <span>พิมพ์ A4</span>
+      {#if totalPrintCopies > 0}
+        <span class="mobile-tab-badge">{totalPrintCopies}</span>
+      {/if}
+    </button>
+  </nav>
 </div>

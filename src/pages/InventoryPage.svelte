@@ -123,9 +123,9 @@
     <h1 class="page-title">รายการสินค้าคงคลัง</h1>
     <p class="page-subtitle">จัดการข้อมูลสินค้า วันที่เพิ่ม-วันหมดอายุ และเลือกพิมพ์สติกเกอร์ QR Code</p>
   </div>
-  <div class="flex-row">
+  <div class="header-actions">
     <button type="button" class="btn" onclick={() => navigate('/scan')}>
-      📷 สแกนดูข้อมูลสินค้า
+      📷 สแกนดูข้อมูล
     </button>
     <button type="button" class="btn btn-primary" onclick={openCreateModal}>
       + เพิ่มสินค้าใหม่
@@ -199,7 +199,8 @@
       <p>ลองเปลี่ยนคำค้นหา หรือกดปุ่ม "เพิ่มสินค้าใหม่" เพื่อเริ่มต้น</p>
     </div>
   {:else}
-    <div class="table-wrap">
+    <!-- Desktop / Tablet Table View -->
+    <div class="table-wrap desktop-table-view">
       <table class="data-table">
         <thead>
           <tr>
@@ -318,6 +319,104 @@
         </tbody>
       </table>
     </div>
+
+    <!-- Mobile Card List View -->
+    <div class="mobile-card-list">
+      <div class="mobile-select-bar">
+        <label class="mobile-select-all">
+          <input
+            type="checkbox"
+            checked={allFilteredSelected}
+            onchange={toggleSelectAll}
+          />
+          <span>เลือกทั้งหมด ({filteredItems.length} ชิ้น)</span>
+        </label>
+      </div>
+
+      {#each filteredItems as item (item.id)}
+        {@const exp = getExpiryInfo(item.expiry_date)}
+        <article class="mobile-item-card" class:selected={selectedIds.has(item.id)}>
+          <div class="mobile-card-top">
+            <div class="mobile-card-check">
+              <input
+                type="checkbox"
+                checked={selectedIds.has(item.id)}
+                onchange={() => toggleSelect(item.id)}
+                aria-label="เลือก {item.name}"
+              />
+              <button
+                type="button"
+                class="sku-link mono"
+                onclick={() => navigate(`/item/${encodeURIComponent(item.sku)}`)}
+              >
+                {item.sku}
+              </button>
+            </div>
+
+            {#if exp.status === 'expired'}
+              <span class="badge badge-danger">{exp.label}</span>
+            {:else if exp.status === 'soon'}
+              <span class="badge badge-warning">{exp.label}</span>
+            {:else if exp.status === 'ok'}
+              <span class="badge badge-success">ปกติ</span>
+            {:else}
+              <span class="badge badge-neutral">ไม่มีวันหมดอายุ</span>
+            {/if}
+          </div>
+
+          <button
+            type="button"
+            class="mobile-item-title"
+            onclick={() => navigate(`/item/${encodeURIComponent(item.sku)}`)}
+          >
+            {item.name}
+          </button>
+
+          <div class="mobile-card-meta">
+            <span class="badge badge-neutral">{item.category}</span>
+            {#if item.location}
+              <span class="mobile-meta-pill">📍 {item.location}</span>
+            {/if}
+          </div>
+
+          <div class="mobile-dates-grid">
+            <div>
+              <span class="mobile-date-label">วันที่เพิ่ม</span>
+              <strong>{formatDate(item.added_date)}</strong>
+            </div>
+            <div>
+              <span class="mobile-date-label">วันหมดอายุ</span>
+              <strong class:text-danger={exp.status === 'expired'}>
+                {item.expiry_date ? formatDate(item.expiry_date) : '-'}
+              </strong>
+            </div>
+          </div>
+
+          {#if item.note}
+            <div class="mobile-note">📝 {item.note}</div>
+          {/if}
+
+          <div class="mobile-card-actions">
+            <button type="button" class="btn btn-sm" onclick={() => (qrPreviewItem = item)}>
+              QR
+            </button>
+            <button type="button" class="btn btn-sm" onclick={() => onSendToPrint?.([item])}>
+              🖨️ พิมพ์
+            </button>
+            <button type="button" class="btn btn-sm" onclick={() => openEditModal(item)}>
+              แก้ไข
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-ghost text-danger"
+              onclick={() => handleDelete(item)}
+            >
+              ลบ
+            </button>
+          </div>
+        </article>
+      {/each}
+    </div>
   {/if}
 </div>
 
@@ -385,6 +484,13 @@
 {/if}
 
 <style>
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
   .filter-bar {
     display: flex;
     align-items: center;
@@ -401,6 +507,10 @@
   .cat-select {
     width: auto;
     min-width: 165px;
+  }
+
+  .mobile-card-list {
+    display: none;
   }
 
   .sku-link {
@@ -480,5 +590,150 @@
     padding: 0.4rem 0.65rem;
     border-radius: 6px;
     width: 100%;
+  }
+
+  @media (max-width: 768px) {
+    .header-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      gap: 0.55rem;
+    }
+
+    .search-input {
+      grid-column: 1 / -1;
+      max-width: none;
+      min-width: 0;
+    }
+
+    .cat-select {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .desktop-table-view {
+      display: none;
+    }
+
+    .mobile-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      background: #f8fafc;
+    }
+
+    .mobile-select-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.25rem 0.15rem;
+    }
+
+    .mobile-select-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--palette-navy);
+      cursor: pointer;
+    }
+
+    .mobile-item-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      box-shadow: 0 2px 6px rgba(48, 75, 142, 0.05);
+    }
+
+    .mobile-item-card.selected {
+      border-color: var(--palette-ocean);
+      box-shadow: 0 0 0 2px rgba(131, 215, 234, 0.45);
+    }
+
+    .mobile-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .mobile-card-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .mobile-item-title {
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--palette-navy);
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .mobile-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .mobile-meta-pill {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .mobile-dates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      background: #f9f9f1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.84rem;
+    }
+
+    .mobile-date-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .mobile-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .mobile-card-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.4rem;
+      padding-top: 0.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .mobile-card-actions .btn {
+      padding: 0.4rem 0.3rem;
+      font-size: 0.8rem;
+    }
   }
 </style>

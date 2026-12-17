@@ -76,6 +76,27 @@
   let itemToAddId = $state('');
   let qrSvgMap = $state({});
 
+  let previewWrapEl = $state(null);
+  let previewScale = $state(1);
+
+  $effect(() => {
+    const el = previewWrapEl;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const updateScale = () => {
+      const style = window.getComputedStyle(el);
+      const padX =
+        (Number.parseFloat(style.paddingLeft) || 0) +
+        (Number.parseFloat(style.paddingRight) || 0);
+      const avail = Math.max(240, el.clientWidth - padX);
+      // 210mm ≈ 794px at 96dpi
+      previewScale = Math.min(1, avail / 794);
+    };
+    updateScale();
+    const ro = new ResizeObserver(updateScale);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+
   const activePreset = $derived(PRESETS.find((p) => p.id === presetId) || PRESETS[0]);
   const slotsPerPage = $derived(Math.max(1, cols * rows));
 
@@ -193,10 +214,10 @@
       เลือกสินค้า ตั้งจำนวนดวง ปรับขนาดตารางให้ตรงกับกระดาษสติกเกอร์ A4 แล้วกดพิมพ์ได้ทันที
     </p>
   </div>
-  <div class="flex-row">
+  <div class="print-cta-wrap">
     <button
       type="button"
-      class="btn btn-primary"
+      class="btn btn-primary print-cta-btn"
       disabled={totalStickers === 0}
       onclick={() => window.print()}
     >
@@ -375,7 +396,7 @@
   </div>
 
   <!-- พื้นที่พรีวิวและพิมพ์จริง (A4 Sheets) -->
-  <div class="print-preview-wrap">
+  <div class="print-preview-wrap" bind:this={previewWrapEl}>
     {#if pages.length === 0}
       <div class="card card-body empty-state no-print">
         <h3>ยังไม่มีสติกเกอร์สำหรับพรีวิว</h3>
@@ -383,47 +404,59 @@
       </div>
     {:else}
       {#each pages as pageCells, pageIdx}
-        <div class="sheet-label no-print">แผ่นที่ {pageIdx + 1} / {pages.length} (A4 · 210×297mm)</div>
-        <div class="a4-sheet">
+        <div class="sheet-label no-print">
+          แผ่นที่ {pageIdx + 1} / {pages.length} (A4 · 210×297mm{previewScale < 0.99
+            ? ` · ย่อพรีวิว ${Math.round(previewScale * 100)}%`
+            : ''})
+        </div>
+        <div
+          class="a4-scale-frame"
+          style="width: calc(210mm * {previewScale}); height: calc(297mm * {previewScale});"
+        >
           <div
-            class="a4-grid"
-            style="
-              padding: {marginY}mm {marginX}mm;
-              grid-template-columns: repeat({cols}, minmax(0, 1fr));
-              grid-template-rows: repeat({rows}, minmax(0, 1fr));
-              column-gap: {gapX}mm;
-              row-gap: {gapY}mm;
-            "
+            class="a4-sheet"
+            style="transform: scale({previewScale}); transform-origin: top left;"
           >
-            {#each pageCells as cellItem}
-              <div class="sticker-cell" class:cut-guide={showCutGuides && Boolean(cellItem)}>
-                {#if cellItem}
-                  <div class="sticker-qr">
-                    {@html qrSvgMap[cellItem.id] || ''}
-                  </div>
-                  <div class="sticker-meta">
-                    <div class="sticker-sku" style="font-size: {activePreset.skuPt}pt;">
-                      {cellItem.sku}
+            <div
+              class="a4-grid"
+              style="
+                padding: {marginY}mm {marginX}mm;
+                grid-template-columns: repeat({cols}, minmax(0, 1fr));
+                grid-template-rows: repeat({rows}, minmax(0, 1fr));
+                column-gap: {gapX}mm;
+                row-gap: {gapY}mm;
+              "
+            >
+              {#each pageCells as cellItem}
+                <div class="sticker-cell" class:cut-guide={showCutGuides && Boolean(cellItem)}>
+                  {#if cellItem}
+                    <div class="sticker-qr">
+                      {@html qrSvgMap[cellItem.id] || ''}
                     </div>
-                    {#if showName}
-                      <div class="sticker-name" style="font-size: {activePreset.namePt}pt;">
-                        {cellItem.name}
+                    <div class="sticker-meta">
+                      <div class="sticker-sku" style="font-size: {activePreset.skuPt}pt;">
+                        {cellItem.sku}
                       </div>
-                    {/if}
-                    {#if showExpiry && cellItem.expiry_date}
-                      <div class="sticker-sub mono" style="font-size: {activePreset.subPt}pt;">
-                        EXP: {formatShortDate(cellItem.expiry_date)}
-                      </div>
-                    {/if}
-                    {#if showLocation && (cellItem.location || cellItem.category)}
-                      <div class="sticker-sub" style="font-size: {activePreset.subPt}pt;">
-                        {cellItem.location || cellItem.category}
-                      </div>
-                    {/if}
-                  </div>
-                {/if}
-              </div>
-            {/each}
+                      {#if showName}
+                        <div class="sticker-name" style="font-size: {activePreset.namePt}pt;">
+                          {cellItem.name}
+                        </div>
+                      {/if}
+                      {#if showExpiry && cellItem.expiry_date}
+                        <div class="sticker-sub mono" style="font-size: {activePreset.subPt}pt;">
+                          EXP: {formatShortDate(cellItem.expiry_date)}
+                        </div>
+                      {/if}
+                      {#if showLocation && (cellItem.location || cellItem.category)}
+                        <div class="sticker-sub" style="font-size: {activePreset.subPt}pt;">
+                          {cellItem.location || cellItem.category}
+                        </div>
+                      {/if}
+                    </div>
+                  {/if}
+                </div>
+              {/each}
+            </div>
           </div>
         </div>
       {/each}
@@ -546,9 +579,33 @@
     margin-bottom: 0.5rem;
   }
 
+  .a4-scale-frame {
+    margin: 0 auto 1.25rem;
+    overflow: hidden;
+  }
+
+  .a4-scale-frame :global(.a4-sheet) {
+    margin: 0;
+  }
+
   @media (max-width: 1080px) {
     .print-workspace {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .print-cta-wrap,
+    .print-cta-btn {
+      width: 100%;
+    }
+
+    .print-preview-wrap {
+      padding: 0.75rem;
+    }
+
+    .queue-row {
+      flex-wrap: wrap;
     }
   }
 
