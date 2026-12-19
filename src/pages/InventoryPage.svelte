@@ -1,7 +1,6 @@
 <script>
   import ItemFormModal from '../components/ItemFormModal.svelte';
-  import QrCodeBox from '../components/QrCodeBox.svelte';
-  import { buildItemUrl } from '../lib/qr.js';
+  import QrStickerModal from '../components/QrStickerModal.svelte';
   import { formatDate, getExpiryInfo } from '../lib/format.js';
   import { navigate } from '../lib/router.js';
   import { createItem, updateItem, deleteItem } from '../lib/inventoryService.js';
@@ -433,54 +432,18 @@
 {/if}
 
 {#if qrPreviewItem}
-  <div
-    class="modal-backdrop"
-    role="presentation"
-    onclick={(e) => e.target === e.currentTarget && (qrPreviewItem = null)}
-  >
-    <div class="modal-panel qr-modal">
-      <div class="modal-header">
-        <h2 class="modal-title">QR Code — {qrPreviewItem.sku}</h2>
-        <button type="button" class="btn btn-ghost btn-sm" onclick={() => (qrPreviewItem = null)}>
-          ✕
-        </button>
-      </div>
-      <div class="modal-body qr-modal-body">
-        <div class="qr-item-title">{qrPreviewItem.name}</div>
-        <QrCodeBox
-          text={buildItemUrl(qrPreviewItem.sku)}
-          size={210}
-          downloadable={true}
-          filename={`QR-${qrPreviewItem.sku}.png`}
-        />
-        <div class="qr-url mono">{buildItemUrl(qrPreviewItem.sku)}</div>
-        <div class="flex-row" style="justify-content: center; margin-top: 0.5rem;">
-          <button
-            type="button"
-            class="btn"
-            onclick={() => {
-              const target = qrPreviewItem;
-              qrPreviewItem = null;
-              navigate(`/item/${encodeURIComponent(target.sku)}`);
-            }}
-          >
-            ดูหน้าข้อมูลสินค้า
-          </button>
-          <button
-            type="button"
-            class="btn btn-primary"
-            onclick={() => {
-              const target = qrPreviewItem;
-              qrPreviewItem = null;
-              onSendToPrint?.([target]);
-            }}
-          >
-            🖨️ พิมพ์สติกเกอร์ A4
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <QrStickerModal
+    item={qrPreviewItem}
+    onClose={() => (qrPreviewItem = null)}
+    onOpenDetail={(target) => {
+      qrPreviewItem = null;
+      navigate(`/item/${encodeURIComponent(target.sku)}`);
+    }}
+    onSendToPrint={(target) => {
+      qrPreviewItem = null;
+      onSendToPrint?.([target]);
+    }}
+  />
 {/if}
 
 <style>
@@ -563,33 +526,6 @@
     align-items: center;
     justify-content: flex-end;
     gap: 0.25rem;
-  }
-
-  .qr-modal {
-    max-width: 420px;
-  }
-
-  .qr-modal-body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.9rem;
-    text-align: center;
-  }
-
-  .qr-item-title {
-    font-weight: 600;
-    font-size: 1.05rem;
-  }
-
-  .qr-url {
-    font-size: 0.76rem;
-    color: var(--text-muted);
-    word-break: break-all;
-    background: var(--surface-subtle);
-    padding: 0.4rem 0.65rem;
-    border-radius: 6px;
-    width: 100%;
   }
 
   @media (max-width: 768px) {
