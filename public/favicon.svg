@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#304B8E"/>
+      <stop offset="100%" stop-color="#4688BD"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <!-- Peel-corner sticker outline -->
+  <path
+    d="M32 20 H96 A12 12 0 0 1 108 32 V84 L84 108 H32 A12 12 0 0 1 20 96 V32 A12 12 0 0 1 32 20 Z"
+    stroke="#F0EFE0"
+    stroke-width="6.5"
+    stroke-linejoin="round"
+  />
+  <!-- Peel corner fold -->
+  <path
+    d="M84 108 V92 A8 8 0 0 1 92 84 H108"
+    stroke="#F0EFE0"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Top-left QR finder -->
+  <rect x="33" y="33" width="22" height="22" rx="3" stroke="#F0EFE0" stroke-width="5"/>
+  <rect x="40.5" y="40.5" width="7" height="7" rx="1.2" fill="#F0EFE0"/>
+  <!-- Top-right QR finder -->
+  <rect x="73" y="33" width="22" height="22" rx="3" stroke="#F0EFE0" stroke-width="5"/>
+  <rect x="80.5" y="40.5" width="7" height="7" rx="1.2" fill="#F0EFE0"/>
+  <!-- Bottom-left QR finder -->
+  <rect x="33" y="73" width="22" height="22" rx="3" stroke="#F0EFE0" stroke-width="5"/>
+  <rect x="40.5" y="80.5" width="7" height="7" rx="1.2" fill="#F0EFE0"/>
+  <!-- Bottom-right Sky Aqua scan motif -->
+  <path
+    d="M74 92 H64 V64 H92 V74"
+    stroke="#83D7EA"
+    stroke-width="5.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <rect x="73" y="73" width="11" height="11" rx="2" stroke="#83D7EA" stroke-width="4.5"/>
+</svg>

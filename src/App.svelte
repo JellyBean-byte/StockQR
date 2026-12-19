@@ -71,7 +71,7 @@
   <header class="topbar no-print">
     <div class="topbar-inner">
       <button type="button" class="brand" onclick={() => navigate('/')}>
-        <span class="brand-mark">QR</span>
+        <img src="/favicon.svg" alt="StockQR" class="brand-mark" width="36" height="36" />
         <span>StockQR</span>
       </button>
 

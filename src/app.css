@@ -122,14 +122,11 @@ a {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #83d7ea 0%, #4688bd 100%);
-  color: #1c2c54;
-  display: grid;
-  place-items: center;
-  font-size: 0.9rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  box-shadow: 0 3px 10px rgba(131, 215, 234, 0.35);
+  display: block;
+  object-fit: cover;
+  border: 1.5px solid rgba(131, 215, 234, 0.55);
+  box-shadow: 0 3px 10px rgba(28, 44, 84, 0.28);
+  flex-shrink: 0;
 }
 
 .nav-links {
