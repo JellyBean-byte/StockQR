@@ -163,16 +163,6 @@ a {
   box-shadow: 0 3px 12px rgba(131, 215, 234, 0.34);
 }
 
-.nav-badge {
-  background: var(--palette-navy);
-  color: #f0efe0;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.06rem 0.45rem;
-  border-radius: 999px;
-  line-height: 1.3;
-}
-
 /* Mobile Bottom Tab Navigation (hidden on desktop) */
 .mobile-bottom-nav {
   display: none;
@@ -739,7 +729,7 @@ input[type='checkbox'] {
 
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     position: fixed;
     left: 0;
     right: 0;
@@ -777,22 +767,6 @@ input[type='checkbox'] {
   .mobile-tab.active {
     background: rgba(131, 215, 234, 0.22);
     color: var(--palette-aqua);
-  }
-
-  .mobile-tab-badge {
-    position: absolute;
-    top: 2px;
-    right: calc(50% - 22px);
-    background: var(--palette-aqua);
-    color: #1c2c54;
-    font-size: 0.68rem;
-    font-weight: 800;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    border-radius: 999px;
-    display: grid;
-    place-items: center;
   }
 
   .main-container {
@@ -889,141 +863,5 @@ input[type='checkbox'] {
 
   .empty-state {
     padding: 2.2rem 1rem;
-  }
-}
-
-/* ============================================================
-   A4 STICKER PRINT STYLES (Pure White & Crisp Black for Ink)
-   ============================================================ */
-.a4-sheet {
-  width: 210mm;
-  height: 297mm;
-  background: #ffffff;
-  color: #111827;
-  box-shadow: 0 10px 30px rgba(48, 75, 142, 0.16);
-  margin: 0 auto 1.5rem;
-  position: relative;
-  overflow: hidden;
-  page-break-after: always;
-  break-after: page;
-}
-
-.a4-sheet:last-child {
-  page-break-after: auto;
-  break-after: auto;
-}
-
-.a4-grid {
-  width: 100%;
-  height: 100%;
-  display: grid;
-}
-
-.sticker-cell {
-  display: flex;
-  align-items: center;
-  gap: 2.5mm;
-  padding: 2mm 2.5mm;
-  overflow: hidden;
-  background: #ffffff;
-}
-
-.sticker-cell.cut-guide {
-  border: 0.25mm dashed #cbd5e1;
-}
-
-.sticker-qr {
-  flex: 0 0 auto;
-  height: 100%;
-  aspect-ratio: 1 / 1;
-  max-width: 45%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.sticker-qr svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.sticker-meta {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.8mm;
-}
-
-.sticker-sku {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.15;
-  word-break: break-all;
-}
-
-.sticker-name {
-  color: #1e293b;
-  font-weight: 600;
-  line-height: 1.2;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.sticker-sub {
-  color: #475569;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
-
-  html,
-  body {
-    background: #ffffff !important;
-    background-image: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .no-print {
-    display: none !important;
-  }
-
-  .main-container {
-    max-width: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  .print-preview-wrap {
-    padding: 0 !important;
-    background: transparent !important;
-    border: none !important;
-    overflow: visible !important;
-  }
-
-  .a4-scale-frame {
-    width: auto !important;
-    height: auto !important;
-    overflow: visible !important;
-    margin: 0 !important;
-  }
-
-  .a4-sheet {
-    margin: 0 !important;
-    box-shadow: none !important;
-    transform: none !important;
   }
 }

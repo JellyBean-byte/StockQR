@@ -19,9 +19,6 @@ function parseLocation() {
   if (path === '/scan') {
     return { page: 'scan', sku: null };
   }
-  if (path === '/print') {
-    return { page: 'print', sku: null };
-  }
 
   const itemMatch = path.match(/^\/item\/(.+)$/i);
   if (itemMatch && itemMatch[1]) {

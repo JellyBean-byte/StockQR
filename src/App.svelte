@@ -7,11 +7,9 @@
   import InventoryPage from './pages/InventoryPage.svelte';
   import ItemDetailPage from './pages/ItemDetailPage.svelte';
   import ScanPage from './pages/ScanPage.svelte';
-  import PrintStickersPage from './pages/PrintStickersPage.svelte';
 
   let items = $state([]);
   let loading = $state(true);
-  let printQueue = $state([]);
 
   let toast = $state(null);
   let toastTimer = null;
@@ -27,10 +25,6 @@
   async function refreshItems() {
     try {
       items = await listItems();
-      const byId = new Map(items.map((i) => [i.id, i]));
-      printQueue = printQueue
-        .filter((entry) => byId.has(entry.item.id))
-        .map((entry) => ({ ...entry, item: byId.get(entry.item.id) }));
     } catch (err) {
       showToast(err.message || 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้', 'error');
     } finally {
@@ -40,31 +34,12 @@
 
   onMount(refreshItems);
 
-  function handleSendToPrint(selectedItems) {
-    const nextQueue = [...printQueue];
-    for (const item of selectedItems) {
-      const idx = nextQueue.findIndex((q) => q.item.id === item.id);
-      if (idx >= 0) {
-        nextQueue[idx] = { ...nextQueue[idx], item };
-      } else {
-        nextQueue.push({ item, copies: 1 });
-      }
-    }
-    printQueue = nextQueue;
-    navigate('/print');
-  }
-
   async function handleResetDemo() {
     if (!confirm('รีเซ็ตข้อมูลทดลองกลับเป็นค่าเริ่มต้นใช่หรือไม่?')) return;
     resetDemoData();
-    printQueue = [];
     await refreshItems();
     showToast('รีเซ็ตข้อมูลทดลองแล้ว', 'success');
   }
-
-  const totalPrintCopies = $derived(
-    printQueue.reduce((sum, entry) => sum + (Number.parseInt(entry.copies, 10) || 0), 0)
-  );
 </script>
 
 <div class="app-shell">
@@ -91,17 +66,6 @@
           onclick={() => navigate('/scan')}
         >
           📷 สแกนดูข้อมูล
-        </button>
-        <button
-          type="button"
-          class="nav-btn"
-          class:active={$route.page === 'print'}
-          onclick={() => navigate('/print')}
-        >
-          🖨️ พิมพ์สติกเกอร์ A4
-          {#if totalPrintCopies > 0}
-            <span class="nav-badge">{totalPrintCopies}</span>
-          {/if}
         </button>
       </nav>
 
@@ -136,15 +100,12 @@
         {items}
         {loading}
         onRefresh={refreshItems}
-        onSendToPrint={handleSendToPrint}
         onToast={showToast}
       />
     {:else if $route.page === 'item'}
       <ItemDetailPage sku={$route.sku} onToast={showToast} />
     {:else if $route.page === 'scan'}
       <ScanPage totalItems={items.length} onToast={showToast} />
-    {:else if $route.page === 'print'}
-      <PrintStickersPage {items} bind:printQueue />
     {/if}
   </main>
 
@@ -172,18 +133,6 @@
     >
       <span class="mobile-tab-icon">📷</span>
       <span>สแกน QR</span>
-    </button>
-    <button
-      type="button"
-      class="mobile-tab"
-      class:active={$route.page === 'print'}
-      onclick={() => navigate('/print')}
-    >
-      <span class="mobile-tab-icon">🖨️</span>
-      <span>พิมพ์ A4</span>
-      {#if totalPrintCopies > 0}
-        <span class="mobile-tab-badge">{totalPrintCopies}</span>
-      {/if}
     </button>
   </nav>
 </div>

@@ -9,14 +9,12 @@
     items = [],
     loading = false,
     onRefresh,
-    onSendToPrint,
     onToast
   } = $props();
 
   let search = $state('');
   let selectedCategory = $state('ALL');
   let expiryFilter = $state('ALL'); // 'ALL' | 'soon' | 'expired'
-  let selectedIds = $state(new Set());
 
   let modalOpen = $state(false);
   let editingItem = $state(null);
@@ -52,27 +50,6 @@
     });
   });
 
-  const allFilteredSelected = $derived(
-    filteredItems.length > 0 && filteredItems.every((item) => selectedIds.has(item.id))
-  );
-
-  function toggleSelect(id) {
-    const next = new Set(selectedIds);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    selectedIds = next;
-  }
-
-  function toggleSelectAll() {
-    const next = new Set(selectedIds);
-    if (allFilteredSelected) {
-      filteredItems.forEach((item) => next.delete(item.id));
-    } else {
-      filteredItems.forEach((item) => next.add(item.id));
-    }
-    selectedIds = next;
-  }
-
   function openCreateModal() {
     editingItem = null;
     modalOpen = true;
@@ -100,27 +77,18 @@
     if (!confirm(`ต้องการลบสินค้า "${item.name}" (รหัส ${item.sku}) ใช่หรือไม่?`)) return;
     try {
       await deleteItem(item.id);
-      const next = new Set(selectedIds);
-      next.delete(item.id);
-      selectedIds = next;
       onToast?.(`ลบสินค้ารหัส ${item.sku} แล้ว`, 'success');
       await onRefresh?.();
     } catch (err) {
       onToast?.(err.message || 'ลบสินค้าไม่สำเร็จ', 'error');
     }
   }
-
-  function handlePrintSelected() {
-    const chosen = items.filter((item) => selectedIds.has(item.id));
-    if (chosen.length === 0) return;
-    onSendToPrint?.(chosen);
-  }
 </script>
 
 <div class="page-header">
   <div>
     <h1 class="page-title">รายการสินค้าคงคลัง</h1>
-    <p class="page-subtitle">จัดการข้อมูลสินค้า วันที่เพิ่ม-วันหมดอายุ และเลือกพิมพ์สติกเกอร์ QR Code</p>
+    <p class="page-subtitle">จัดการข้อมูลสินค้า วันที่เพิ่ม-วันหมดอายุ และสร้างป้าย QR Code</p>
   </div>
   <div class="header-actions">
     <button type="button" class="btn" onclick={() => navigate('/scan')}>
@@ -176,18 +144,6 @@
         <option value="expired">หมดอายุแล้ว ({expiredCount})</option>
       </select>
     </div>
-
-    {#if selectedIds.size > 0}
-      <div class="flex-row">
-        <span class="badge badge-primary">เลือกไว้ {selectedIds.size} ชิ้น</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick={handlePrintSelected}>
-          🖨️ พิมพ์สติกเกอร์ QR
-        </button>
-        <button type="button" class="btn btn-ghost btn-sm" onclick={() => (selectedIds = new Set())}>
-          ล้างที่เลือก
-        </button>
-      </div>
-    {/if}
   </div>
 
   {#if loading}
@@ -203,14 +159,6 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th style="width: 38px;">
-              <input
-                type="checkbox"
-                checked={allFilteredSelected}
-                onchange={toggleSelectAll}
-                aria-label="เลือกทั้งหมด"
-              />
-            </th>
             <th>รหัสสินค้า</th>
             <th>สินค้า / ตำแหน่ง</th>
             <th>หมวดหมู่</th>
@@ -224,14 +172,6 @@
           {#each filteredItems as item (item.id)}
             {@const exp = getExpiryInfo(item.expiry_date)}
             <tr>
-              <td>
-                <input
-                  type="checkbox"
-                  checked={selectedIds.has(item.id)}
-                  onchange={() => toggleSelect(item.id)}
-                  aria-label="เลือก {item.name}"
-                />
-              </td>
               <td>
                 <button
                   type="button"
@@ -289,14 +229,6 @@
                   </button>
                   <button
                     type="button"
-                    class="btn btn-sm"
-                    onclick={() => onSendToPrint?.([item])}
-                    title="ส่งไปหน้าพิมพ์สติกเกอร์ A4"
-                  >
-                    พิมพ์
-                  </button>
-                  <button
-                    type="button"
                     class="btn btn-sm btn-ghost"
                     onclick={() => openEditModal(item)}
                     title="แก้ไขสินค้า"
@@ -321,36 +253,17 @@
 
     <!-- Mobile Card List View -->
     <div class="mobile-card-list">
-      <div class="mobile-select-bar">
-        <label class="mobile-select-all">
-          <input
-            type="checkbox"
-            checked={allFilteredSelected}
-            onchange={toggleSelectAll}
-          />
-          <span>เลือกทั้งหมด ({filteredItems.length} ชิ้น)</span>
-        </label>
-      </div>
-
       {#each filteredItems as item (item.id)}
         {@const exp = getExpiryInfo(item.expiry_date)}
-        <article class="mobile-item-card" class:selected={selectedIds.has(item.id)}>
+        <article class="mobile-item-card">
           <div class="mobile-card-top">
-            <div class="mobile-card-check">
-              <input
-                type="checkbox"
-                checked={selectedIds.has(item.id)}
-                onchange={() => toggleSelect(item.id)}
-                aria-label="เลือก {item.name}"
-              />
-              <button
-                type="button"
-                class="sku-link mono"
-                onclick={() => navigate(`/item/${encodeURIComponent(item.sku)}`)}
-              >
-                {item.sku}
-              </button>
-            </div>
+            <button
+              type="button"
+              class="sku-link mono"
+              onclick={() => navigate(`/item/${encodeURIComponent(item.sku)}`)}
+            >
+              {item.sku}
+            </button>
 
             {#if exp.status === 'expired'}
               <span class="badge badge-danger">{exp.label}</span>
@@ -399,9 +312,6 @@
             <button type="button" class="btn btn-sm" onclick={() => (qrPreviewItem = item)}>
               QR
             </button>
-            <button type="button" class="btn btn-sm" onclick={() => onSendToPrint?.([item])}>
-              🖨️ พิมพ์
-            </button>
             <button type="button" class="btn btn-sm" onclick={() => openEditModal(item)}>
               แก้ไข
             </button>
@@ -438,10 +348,6 @@
     onOpenDetail={(target) => {
       qrPreviewItem = null;
       navigate(`/item/${encodeURIComponent(target.sku)}`);
-    }}
-    onSendToPrint={(target) => {
-      qrPreviewItem = null;
-      onSendToPrint?.([target]);
     }}
   />
 {/if}
@@ -565,23 +471,6 @@
       background: #f8fafc;
     }
 
-    .mobile-select-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.25rem 0.15rem;
-    }
-
-    .mobile-select-all {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--palette-navy);
-      cursor: pointer;
-    }
-
     .mobile-item-card {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -593,23 +482,12 @@
       box-shadow: 0 2px 6px rgba(48, 75, 142, 0.05);
     }
 
-    .mobile-item-card.selected {
-      border-color: var(--palette-ocean);
-      box-shadow: 0 0 0 2px rgba(131, 215, 234, 0.45);
-    }
-
     .mobile-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
       flex-wrap: wrap;
-    }
-
-    .mobile-card-check {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
     }
 
     .mobile-item-title {
@@ -661,7 +539,7 @@
 
     .mobile-card-actions {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 0.4rem;
       padding-top: 0.25rem;
       border-top: 1px solid var(--border);

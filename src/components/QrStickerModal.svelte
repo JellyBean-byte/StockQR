@@ -2,7 +2,7 @@
   import { buildItemUrl, generateQrSvg, generateQrDataUrl } from '../lib/qr.js';
   import { formatShortDate } from '../lib/format.js';
 
-  let { item, onClose, onOpenDetail, onSendToPrint } = $props();
+  let { item, onClose, onOpenDetail } = $props();
 
   let showName = $state(true);
   let showExpiry = $state(true);
@@ -277,9 +277,6 @@
         <button type="button" class="btn" onclick={() => onOpenDetail?.(item)}>
           ดูหน้าข้อมูลสินค้า
         </button>
-        <button type="button" class="btn" onclick={() => onSendToPrint?.(item)}>
-          🖨️ พิมพ์สติกเกอร์ A4
-        </button>
       </div>
     </div>
   </div>
@@ -421,7 +418,7 @@
 
   .sticker-footer-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 0.55rem;
   }
 
